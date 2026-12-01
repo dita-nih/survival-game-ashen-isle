@@ -10,7 +10,13 @@
  *   3. Writes a deterministic manifest.json (sorted file list with sha256
  *      and byte sizes — no timestamps, no randomness, so two runs are
  *      byte-identical) and a copy of OUTLINE.md.
- *   4. Exits 0 promptly.
+ *   4. Writes dossier.json (makefun/dossier/v1) with buildDossier from
+ *      vendor/makefun-game.ts, using the house gate caps for judged game
+ *      bounties — the file the bounty judge compares entries by. The
+ *      scorer rebuilds the same dossier from game/ and screenshots/ with
+ *      these caps, so the program must write exactly what buildDossier
+ *      returns; screenshots are capped at 262144 bytes each by that gate.
+ *   5. Exits 0 promptly.
  *
  * To play locally: `node main.ts serve` (optional --port N, default 8080)
  * and visit http://localhost:8080, or open game/index.html directly.
@@ -21,6 +27,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const GAME_DIR = path.join(__dirname, "game");
@@ -30,6 +37,17 @@ const BUILD_DIR = path.join(__dirname, "out");
 const GAME_FILES = ["index.html", "style.css", "src/main.js", "src/world.js", "src/player.js",
   "src/enemies.js", "src/items.js", "src/ui.js", "src/audio.js"];
 const EXPECTED_SCREENSHOTS = ["01-day.png", "02-night.png", "03-craft.png", "04-threat.png"];
+
+// House gate caps for judged game bounties (kit JUDGED_DOSSIER_GATE_JSON,
+// the same caps the vendor file's header example uses): the scorer hands
+// these to buildDossier, so the program must use exactly these.
+const DOSSIER_CAPS = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
 
 const MIME: Record<string, string> = {
   ".html": "text/html",
@@ -114,7 +132,14 @@ export function grade(): void {
   };
   fs.writeFileSync(path.join(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
+  // The judged artifact: the dossier the bounty judge compares entries by.
+  // buildDossier reads OUT_DIR/game and OUT_DIR/screenshots (copied above)
+  // and returns canonical bytes; write them unchanged.
+  const dossier = buildDossier(OUT_DIR, DOSSIER_CAPS);
+  fs.writeFileSync(path.join(OUT_DIR, "dossier.json"), dossier);
+
   console.log(`ASHEN ISLE: wrote ${files.length} files + manifest.json to ${OUT_DIR}`);
+  console.log(`ASHEN ISLE: wrote dossier.json (${dossier.length} bytes) to ${OUT_DIR}`);
   console.log(`Game: ${path.join(OUT_DIR, "game", "index.html")} — open in a desktop browser.`);
 }
 
