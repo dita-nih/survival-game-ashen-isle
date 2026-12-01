@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASHEN ISLE — Survive the Long Night</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">❤ Health</span>
+          <div class="bar"><div id="health-fill"></div></div><span id="health-num">100</span></div>
+        <div class="bar-row"><span class="bar-label">🍖 Hunger</span>
+          <div class="bar"><div id="hunger-fill"></div></div><span id="hunger-num">100</span></div>
+      </div>
+      <div id="clock-box">
+        <div id="day-label">Day 1</div>
+        <div id="time-label">☀ Day</div>
+        <div id="score-label">Score 0</div>
+      </div>
+    </div>
+    <div id="message"></div>
+    <div id="inventory"></div>
+    <div id="hint">WASD move · Click gather / attack · 1–8 select · E eat / use · B build · P pause · H help</div>
+  </div>
+
+  <div id="build-menu" class="panel hidden">
+    <h2>🔨 Build &amp; Craft</h2>
+    <div id="build-list"></div>
+    <p class="small">Click a recipe to place it near you. B or Esc closes.</p>
+  </div>
+
+  <div id="help-panel" class="panel hidden">
+    <h2>How to survive</h2>
+    <ul>
+      <li><b>WASD / Arrows</b> — move. <b>Mouse click</b> — chop trees, mine rocks, pick berries, attack wolves.</li>
+      <li><b>1–8</b> — select inventory slot. <b>E</b> — eat selected food, or cook meat at a campfire.</li>
+      <li><b>B</b> — build menu: campfire (light + cooking), wooden wall, torch, club.</li>
+      <li>Hunger drains over time. Eat berries or cooked meat. Starving drains health.</li>
+      <li>Wolves hunt at night. They fear campfire light. Fight with a club or run to the fire.</li>
+      <li>Survive as many days as you can. Good luck, castaway.</li>
+    </ul>
+    <button id="help-close">Close (H)</button>
+  </div>
+
+  <div id="title" class="overlay">
+    <h1>ASHEN ISLE</h1>
+    <p class="subtitle">Survive the Long Night</p>
+    <p class="tagline">Shipwrecked on a wild island. Gather by day. Build a fire.
+      <br>When the sun dies, the wolves come.</p>
+    <button id="start-btn">▶ &nbsp;Begin Survival</button>
+    <p class="controls-line">WASD move · Click gather / attack · 1–8 select · E eat · B build · P pause · H help</p>
+    <p class="small">Original game · no downloads · runs fully offline</p>
+  </div>
+
+  <div id="pause-screen" class="overlay hidden">
+    <h1>Paused</h1>
+    <p>Take a breath. The island waits.</p>
+    <button id="resume-btn">Resume (P)</button>
+    <button id="restart-btn2">Restart Run</button>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <h1>You did not survive…</h1>
+    <p id="final-stats">Day 1 · Score 0</p>
+    <button id="restart-btn">↻ &nbsp;Try Again</button>
+  </div>
+
+  <div id="flash"></div>
+  <div id="test-marker" data-ready="false"></div>
+</div>
+<script src="src/audio.js"></script>
+<script src="src/world.js"></script>
+<script src="src/items.js"></script>
+<script src="src/player.js"></script>
+<script src="src/enemies.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
